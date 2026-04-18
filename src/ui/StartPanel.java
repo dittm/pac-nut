@@ -93,7 +93,7 @@ public class StartPanel extends JPanel {
         g2.setFont(new Font("Arial", Font.BOLD, 13));
         g2.setColor(ACCENT);
         FontMetrics fm = g2.getFontMetrics();
-        String sub = "THE PSI METAL VERSION OF THE POPULAR PAC-MAN ARCADE GAME";
+        String sub = "THE PSIMETALS VERSION OF THE POPULAR PAC-MAN ARCADE GAME";
         g2.drawString(sub, (w - fm.stringWidth(sub)) / 2, 158);
     }
 
@@ -125,10 +125,10 @@ public class StartPanel extends JPanel {
 
         // Rows: icon | description
         Object[][] rows = {
-            {"\u2191\u2193\u2190\u2192", YELLOW,        "Arrow keys to move Pac-Nut"},
-            {"\u25CF",                   new Color(255,240,195), "Collect all metal pellets to win"},
-            {"\u26A0",                   new Color(240,80,80),   "Avoid the nasty computer bugs"},
-            {"\u2665",                   new Color(80,200,100),  "You have 3 lives \u2014 use them wisely"}
+            {"\u2191\u2193\u2190\u2192", YELLOW,        "   Arrow keys to move Pac-Nut"},
+            {"\u25CF",                   new Color(255,240,195), "   Collect all metal pellets to win"},
+            {"\u26A0",                   new Color(240,80,80),   "   Avoid the nasty computer bugs"},
+            {"\u2665",                   new Color(80,200,100),  "   You have 3 lives \u2014 use them wisely"}
         };
 
         int iy = py + 64;
