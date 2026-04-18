@@ -59,7 +59,7 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
         new Color(255, 140, 200),
         new Color(100, 150, 255)
     };
-    private static final String[] BUG_NAMES = {"Rogue", "Glitch", "Phantom", "Blocker"};
+    private static final String[] BUG_NAMES = {"Overflow", "Glitch", "Phantom", "Blocker"};
 
     public GamePanel() {
         setBackground(BG);
