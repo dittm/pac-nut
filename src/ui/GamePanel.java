@@ -45,7 +45,8 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
     private static final Color BG          = new Color(8, 8, 20);
     private static final Color PANEL_BG    = new Color(14, 14, 32);
     private static final Color PANEL_EDGE  = new Color(35, 35, 70);
-    private static final Color WALL_COLOR  = new Color(30, 140, 255);
+    private static final Color WALL_FILL   = new Color(12, 22, 58);   // solid wall body
+    private static final Color WALL_BORDER = new Color(30, 140, 255); // bright exposed-edge highlight
     private static final Color PELLET_CLR  = new Color(255, 240, 195);
     private static final Color YELLOW      = new Color(255, 220, 0);
     private static final Color HUD_LABEL   = new Color(140, 140, 180);
@@ -385,25 +386,50 @@ public class GamePanel extends JPanel implements KeyListener, ActionListener {
     }
 
     private void drawWall(Graphics2D g2, char[][] layout, int i, int j, int px, int py) {
-        boolean top    = i > 0                  && layout[i-1][j] == '#';
+        final int T  = Constants.TILE_SIZE;
+        final int bw = 3; // border width
+        final int r  = 7; // outer corner radius
+        final int ri = r - bw; // inner corner radius (creates the border ring thickness)
+
+        boolean top    = i > 0           && layout[i-1][j] == '#';
         boolean bottom = i < layout.length-1    && layout[i+1][j] == '#';
         boolean left   = j > 0                  && layout[i][j-1] == '#';
         boolean right  = j < layout[i].length-1 && layout[i][j+1] == '#';
 
-        g2.setColor(WALL_COLOR);
-        if (!top)    g2.fillRect(px,                         py,                         Constants.TILE_SIZE, 2);
-        if (!bottom) g2.fillRect(px,                         py + Constants.TILE_SIZE-2, Constants.TILE_SIZE, 2);
-        if (!left)   g2.fillRect(px,                         py,                         2, Constants.TILE_SIZE);
-        if (!right)  g2.fillRect(px + Constants.TILE_SIZE-2, py,                         2, Constants.TILE_SIZE);
+        // 1. Solid fill – walls are filled blocks, not hollow outlines
+        g2.setColor(WALL_FILL);
+        g2.fillRect(px, py, T, T);
 
-        g2.setColor(BG);
-        g2.fillRect(px+2, py+2, Constants.TILE_SIZE-4, Constants.TILE_SIZE-4);
+        // 2. Bright border on every exposed (passage-facing) edge
+        g2.setColor(WALL_BORDER);
+        if (!top)    g2.fillRect(px,       py,       T,  bw);
+        if (!bottom) g2.fillRect(px,       py+T-bw,  T,  bw);
+        if (!left)   g2.fillRect(px,       py,       bw, T);
+        if (!right)  g2.fillRect(px+T-bw,  py,       bw, T);
 
-        int a = Constants.TILE_SIZE;
-        if (!top    && !left)  { g2.setColor(BG); g2.fillRect(px,      py,      a/2, a/2); g2.setColor(WALL_COLOR); g2.fillArc(px, py, a, a,  90, 90); }
-        if (!top    && !right) { g2.setColor(BG); g2.fillRect(px+a/2,  py,      a/2, a/2); g2.setColor(WALL_COLOR); g2.fillArc(px, py, a, a,   0, 90); }
-        if (!bottom && !left)  { g2.setColor(BG); g2.fillRect(px,      py+a/2,  a/2, a/2); g2.setColor(WALL_COLOR); g2.fillArc(px, py, a, a, 180, 90); }
-        if (!bottom && !right) { g2.setColor(BG); g2.fillRect(px+a/2,  py+a/2,  a/2, a/2); g2.setColor(WALL_COLOR); g2.fillArc(px, py, a, a, 270, 90); }
+        // 3. Round every convex outer corner where two exposed edges meet.
+        //    Order: cut corner with BG → fill outer arc with WALL_BORDER →
+        //           fill inner arc with WALL_FILL (leaves a bw-wide border ring).
+        if (!top && !left) {
+            g2.setColor(BG);         g2.fillRect(px,       py,       r, r);
+            g2.setColor(WALL_BORDER);g2.fillArc (px,       py,       2*r,  2*r,   90, 90);
+            g2.setColor(WALL_FILL);  g2.fillArc (px+bw,    py+bw,    2*ri, 2*ri,  90, 90);
+        }
+        if (!top && !right) {
+            g2.setColor(BG);         g2.fillRect(px+T-r,   py,       r, r);
+            g2.setColor(WALL_BORDER);g2.fillArc (px+T-2*r, py,       2*r,  2*r,    0, 90);
+            g2.setColor(WALL_FILL);  g2.fillArc (px+T-2*r+bw, py+bw, 2*ri, 2*ri,   0, 90);
+        }
+        if (!bottom && !left) {
+            g2.setColor(BG);         g2.fillRect(px,       py+T-r,   r, r);
+            g2.setColor(WALL_BORDER);g2.fillArc (px,       py+T-2*r, 2*r,  2*r,  180, 90);
+            g2.setColor(WALL_FILL);  g2.fillArc (px+bw,    py+T-2*r+bw, 2*ri, 2*ri, 180, 90);
+        }
+        if (!bottom && !right) {
+            g2.setColor(BG);         g2.fillRect(px+T-r,   py+T-r,   r, r);
+            g2.setColor(WALL_BORDER);g2.fillArc (px+T-2*r, py+T-2*r, 2*r,  2*r,  270, 90);
+            g2.setColor(WALL_FILL);  g2.fillArc (px+T-2*r+bw, py+T-2*r+bw, 2*ri, 2*ri, 270, 90);
+        }
     }
 
     // ── Entity drawing ───────────────────────────────────────────────────────
