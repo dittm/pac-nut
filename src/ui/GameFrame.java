@@ -11,6 +11,7 @@ import utils.Constants;
 public class GameFrame extends JFrame {
     private CardLayout cardLayout;
     private JPanel mainPanel;
+    private GamePanel gamePanel;
 
     public GameFrame() {
         setTitle("Pac-Nut");
@@ -23,7 +24,7 @@ public class GameFrame extends JFrame {
         mainPanel = new JPanel(cardLayout);
 
         StartPanel startPanel = new StartPanel(new StartGameListener());
-        GamePanel gamePanel = new GamePanel();
+        gamePanel = new GamePanel();
 
         mainPanel.add(startPanel, "StartPanel");
         mainPanel.add(gamePanel, "GamePanel");
@@ -37,6 +38,7 @@ public class GameFrame extends JFrame {
         @Override
         public void actionPerformed(ActionEvent e) {
             cardLayout.show(mainPanel, "GamePanel");
+            gamePanel.startGame();
         }
     }
 }
